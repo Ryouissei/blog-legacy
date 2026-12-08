@@ -4,7 +4,7 @@ import Container from '@/components/Container'
 import Tags from '@/components/Tags'
 import PropTypes from 'prop-types'
 
-const SearchLayout = ({ tags, posts, currentTag }) => {
+const SearchLayout = ({ tags, posts, currentTag, title, description }) => {
   const [searchValue, setSearchValue] = useState('')
   let filteredBlogPosts = []
   if (posts) {
@@ -16,7 +16,15 @@ const SearchLayout = ({ tags, posts, currentTag }) => {
   }
 
   return (
-    <Container>
+    <Container {...(title && { title })} {...(description && { description })}>
+      {currentTag && (
+        <h1 className="mb-6 font-bold text-3xl text-black dark:text-white">
+          #{currentTag}{' '}
+          <span className="text-base font-normal text-gray-500 dark:text-gray-400">
+            （{posts.length} 篇）
+          </span>
+        </h1>
+      )}
       <div className="relative">
         <input
           type="text"
@@ -59,6 +67,8 @@ const SearchLayout = ({ tags, posts, currentTag }) => {
 SearchLayout.propTypes = {
   posts: PropTypes.array.isRequired,
   tags: PropTypes.object.isRequired,
-  currentTag: PropTypes.string
+  currentTag: PropTypes.string,
+  title: PropTypes.string,
+  description: PropTypes.string
 }
 export default SearchLayout

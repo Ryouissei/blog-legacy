@@ -1,8 +1,17 @@
 import { getAllPosts, getAllTagsFromPosts } from '@/lib/notion'
 import SearchLayout from '@/layouts/search'
+import BLOG from '@/blog.config'
 
 export default function Tag ({ tags, posts, currentTag }) {
-  return <SearchLayout tags={tags} posts={posts} currentTag={currentTag} />
+  return (
+    <SearchLayout
+      tags={tags}
+      posts={posts}
+      currentTag={currentTag}
+      title={`#${currentTag} - ${BLOG.title}`}
+      description={`觉论中带有「${currentTag}」标签的文章，共 ${posts.length} 篇。`}
+    />
+  )
 }
 
 export async function getStaticProps ({ params }) {
