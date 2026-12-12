@@ -168,6 +168,8 @@
 .cusdis-wrapper {
   margin-top: 1rem;
   background: transparent;
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 560px;
 }
 
 .cusdis-wrapper #cusdis_thread {

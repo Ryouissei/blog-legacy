@@ -6,7 +6,11 @@ import BLOG from '@/blog.config'
 
 const Page = ({ postsToShow, page, showNext }) => {
   return (
-    <Container>
+    <Container
+      title={page ? `第 ${page} 页 - ${BLOG.title}` : BLOG.title}
+      description={BLOG.description}
+      slug={page ? `page/${page}` : undefined}
+    >
       {postsToShow &&
         postsToShow.map(post => <BlogPost key={post.id} post={post} />)}
       <Pagination page={page} showNext={showNext} />
@@ -29,7 +33,7 @@ export async function getStaticProps (context) {
       postsToShow,
       showNext
     },
-    revalidate: 300
+    revalidate: 1800
   }
 }
 

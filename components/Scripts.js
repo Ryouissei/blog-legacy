@@ -3,36 +3,21 @@ import BLOG from '@/blog.config'
 
 const Scripts = () => (
   <>
-    {BLOG.analytics && BLOG.analytics.provider === 'ackee' && (
+    {BLOG.isProd && BLOG.analytics && BLOG.analytics.provider === 'ackee' && (
       <Script
         src={BLOG.analytics.ackeeConfig.tracker}
         data-ackee-server={BLOG.analytics.ackeeConfig.dataAckeeServer}
         data-ackee-domain-id={BLOG.analytics.ackeeConfig.domainId}
+        strategy="afterInteractive"
       />
     )}
-    {/* {BLOG.autoCollapsedNavBar === true && (
-      <Script strategy="lazyOnload">
-        {`var windowTop=0;
-          function scrollTrigger(){
-              let scrollS = window.scrollY;
-              let nav = document.querySelector('.sticky-nav');
-              if(scrollS >= windowTop){
-                  nav.style.opacity = 0;
-                  windowTop = scrollS;
-              }else{
-                  nav.style.opacity = 1;
-                  windowTop = scrollS;
-              }
-          };
-          window.addEventListener('scroll',scrollTrigger);`}
-      </Script>
-    )} */}
-    {BLOG.analytics && BLOG.analytics.provider === 'ga' && (
+    {BLOG.isProd && BLOG.analytics && BLOG.analytics.provider === 'ga' && (
       <>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${BLOG.analytics.gaConfig.measurementId}`}
+          strategy="afterInteractive"
         />
-        <Script strategy="lazyOnload" id="ga">
+        <Script strategy="afterInteractive" id="ga">
           {`window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());

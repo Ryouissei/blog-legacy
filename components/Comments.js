@@ -3,12 +3,9 @@ import BLOG from '@/blog.config'
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
-import 'gitalk/dist/gitalk.css'
 
 const GitalkComponent = dynamic(
-  () => {
-    return import('gitalk/dist/gitalk-component')
-  },
+  () => import('@/components/Gitalk'),
   { ssr: false }
 )
 const UtterancesComponent = dynamic(
@@ -62,9 +59,29 @@ const loadCusdisScript = (src, id) =>
 
 const CusdisComponent = ({ attrs, lang, style }) => {
   const ref = useRef(null)
+  const [shouldLoad, setShouldLoad] = useState(
+    () => typeof window !== 'undefined' && !('IntersectionObserver' in window)
+  )
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (shouldLoad || typeof window === 'undefined' || !ref.current) return
+
+    const observer = new window.IntersectionObserver(
+      entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          setShouldLoad(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '250px' }
+    )
+
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [shouldLoad])
+
+  useEffect(() => {
+    if (!shouldLoad || typeof window === 'undefined') return
 
     let cancelled = false
     const host = attrs.host || 'https://cusdis.com'
@@ -89,6 +106,7 @@ const CusdisComponent = ({ attrs, lang, style }) => {
       cancelled = true
     }
   }, [
+    shouldLoad,
     attrs.appId,
     attrs.host,
     attrs.pageId,
@@ -141,6 +159,8 @@ const Comments = ({ frontMatter }) => {
     }
   }, [])
 
+  const siteOrigin = BLOG.link.replace(/\/+$/, '')
+
   return (
     <div className="cusdis-wrapper">
       {BLOG.comment && BLOG.comment.provider === 'gitalk' && (
@@ -170,7 +190,7 @@ const Comments = ({ frontMatter }) => {
             appId: BLOG.comment.cusdisConfig.appId,
             pageId: frontMatter.id,
             pageTitle: frontMatter.title,
-            pageUrl: BLOG.link + router.asPath,
+            pageUrl: `${siteOrigin}${router.asPath}`,
             theme: cusdisTheme
           }}
         />

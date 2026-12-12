@@ -1,0 +1,10 @@
+# 觉论 | The Sense of Design & Life
+
+> Issei 的个人博客，记录设计思考、工具方法与生活随笔。
+
+## Core Links
+- [Home](https://blog.ryouissei.com/): Latest articles and essays.
+- [RSS Feed](https://blog.ryouissei.com/feed): RSS 2.0 feed of recent posts.
+- [Sitemap](https://blog.ryouissei.com/sitemap.xml): Full index of published articles and tag archives.
+- [About](https://blog.ryouissei.com/about): Author background and contact.
+- [Portfolio](https://ryouissei.com/): Design portfolio by Issei.
