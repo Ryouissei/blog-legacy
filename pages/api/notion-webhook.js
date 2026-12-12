@@ -1,6 +1,7 @@
 import BLOG from '@/blog.config'
 import { constantTimeEqual, escapeHtml, getCommentsContext } from '@/lib/comments'
-import { revalidateBlog } from '@/lib/revalidate'
+import { getBlogDataSourceId } from '@/lib/notion'
+import { normalizeNotionId, revalidateBlog } from '@/lib/revalidate'
 
 export const config = {
   api: {
@@ -171,8 +172,64 @@ export default async function handler (req, res) {
     return res.status(200).json({ ok: true, ignored: true, event: eventType })
   }
 
+  // Only process events belonging to the blog's Notion database (NOTION_PAGE_ID)
+  const allowedParentIds = new Set(
+    [
+      env?.NOTION_PAGE_ID,
+      process.env.NOTION_PAGE_ID,
+      BLOG.notionPageId,
+      env?.NOTION_DATA_SOURCE_ID,
+      process.env.NOTION_DATA_SOURCE_ID,
+      BLOG.notionDataSourceId
+    ]
+      .filter(Boolean)
+      .map(normalizeNotionId)
+  )
+
+  const parent = payload?.data?.parent
+  if (parent && allowedParentIds.size > 0) {
+    const candidateIds = [
+      parent.id,
+      parent.database_id,
+      parent.data_source_id
+    ]
+      .filter(Boolean)
+      .map(normalizeNotionId)
+
+    let belongsToBlogDb = candidateIds.some(id => allowedParentIds.has(id))
+
+    if (!belongsToBlogDb && parent.type === 'data_source' && candidateIds.length > 0) {
+      try {
+        const resolvedDataSourceId = await getBlogDataSourceId()
+        if (resolvedDataSourceId) {
+          const normalizedDs = normalizeNotionId(resolvedDataSourceId)
+          allowedParentIds.add(normalizedDs)
+          belongsToBlogDb = candidateIds.includes(normalizedDs)
+        }
+      } catch (err) {
+        console.error('Failed to resolve blog data_source_id:', err)
+      }
+    }
+
+    if (!belongsToBlogDb) {
+      return res.status(200).json({
+        ok: true,
+        ignored: true,
+        reason: 'other_database',
+        event: eventType
+      })
+    }
+  }
+
   const pageId = payload?.entity?.type === 'page' ? payload?.entity?.id : ''
-  const result = await revalidateBlog({ res, pageId, revalidateRecent: !pageId })
+  // Skip KV writes when editing body text of an unpublished draft (or a page outside the blog DB when parent is omitted)
+  const onlyIfPublished = eventType === 'page.content_updated' || !parent
+  const result = await revalidateBlog({
+    res,
+    pageId,
+    revalidateRecent: !pageId,
+    onlyIfPublished
+  })
   return res.status(200).json({
     ok: true,
     event: eventType,
