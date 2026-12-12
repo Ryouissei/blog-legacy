@@ -9,6 +9,7 @@ const config = {
       mode: "long-lived",
     }),
     queue: memoryQueue,
+    enableCacheInterception: true,
   }),
   buildCommand: "yarn build:app",
 };
