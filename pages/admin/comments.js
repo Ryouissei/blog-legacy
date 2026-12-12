@@ -75,6 +75,7 @@ export default function AdminCommentsPage () {
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(false)
+  const [revalidating, setRevalidating] = useState(false)
   const [busyId, setBusyId] = useState('')
   const [confirmDeleteId, setConfirmDeleteId] = useState('')
   const [error, setError] = useState('')
@@ -181,6 +182,32 @@ export default function AdminCommentsPage () {
     setQuery('')
     setConfirmDeleteId('')
     setError('')
+  }
+
+  const handleRevalidateBlog = async () => {
+    if (!token || revalidating) return
+    setRevalidating(true)
+    setError('')
+    try {
+      const res = await fetch('/api/revalidate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({})
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.error || '刷新缓存失败')
+      }
+      const count = Array.isArray(data.revalidated) ? data.revalidated.length : 0
+      showToast(`已刷新 ${count} 个博客页面缓存`)
+    } catch (err) {
+      setError(err.message || '刷新缓存失败')
+    } finally {
+      setRevalidating(false)
+    }
   }
 
   const handleAction = async (id, action) => {
@@ -345,7 +372,16 @@ export default function AdminCommentsPage () {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              disabled={revalidating}
+              onClick={handleRevalidateBlog}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-medium border border-stone-200 dark:border-stone-700 bg-white/80 dark:bg-stone-900/70 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-50 cursor-pointer transition-colors"
+            >
+              <RefreshIcon spinning={revalidating} className="w-3.5 h-3.5" />
+              {revalidating ? '同步文章中…' : '同步新文章'}
+            </button>
             <button
               type="button"
               disabled={loading}
@@ -353,7 +389,7 @@ export default function AdminCommentsPage () {
               className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-medium border border-stone-200 dark:border-stone-700 bg-white/80 dark:bg-stone-900/70 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-50 cursor-pointer transition-colors"
             >
               <RefreshIcon spinning={loading} className="w-3.5 h-3.5" />
-              刷新
+              刷新评论
             </button>
             <button
               type="button"
