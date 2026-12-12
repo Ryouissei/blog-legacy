@@ -23,6 +23,6 @@ export async function getStaticProps () {
       tags,
       posts
     },
-    revalidate: 1800
+    revalidate: 604800
   }
 }

@@ -5,7 +5,7 @@ export async function getServerSideProps ({ res }) {
   res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8')
   res.setHeader(
     'Cache-Control',
-    'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400'
+    'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800'
   )
   const posts = await getAllPosts({ includePages: false })
   const latestPosts = posts.slice(0, 10)

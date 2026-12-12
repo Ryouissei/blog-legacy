@@ -33,7 +33,7 @@ export async function getStaticProps (context) {
       postsToShow,
       showNext
     },
-    revalidate: 1800
+    revalidate: 604800
   }
 }
 
