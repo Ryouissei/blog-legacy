@@ -164,12 +164,15 @@
   }
 }
 
-/* Cusdis */
+/* Comments */
+.comments-wrapper {
+  margin-top: 2.5rem;
+}
+
+/* Cusdis (legacy) */
 .cusdis-wrapper {
   margin-top: 1rem;
   background: transparent;
-  content-visibility: auto;
-  contain-intrinsic-size: auto none auto 560px;
 }
 
 .cusdis-wrapper #cusdis_thread {

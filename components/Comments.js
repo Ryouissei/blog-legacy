@@ -3,6 +3,7 @@ import BLOG from '@/blog.config'
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
+import D1Comments from '@/components/D1Comments'
 
 const GitalkComponent = dynamic(
   () => import('@/components/Gitalk'),
@@ -138,7 +139,7 @@ const Comments = ({ frontMatter }) => {
   )
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (BLOG.comment?.provider !== 'cusdis' || typeof window === 'undefined') return
 
     const getTheme = () => {
       if (document.documentElement.classList.contains('dark')) return 'dark'
@@ -159,11 +160,22 @@ const Comments = ({ frontMatter }) => {
     }
   }, [])
 
+  if (!BLOG.comment || !BLOG.comment.provider) return null
+
+  if (BLOG.comment.provider === 'd1') {
+    return (
+      <D1Comments
+        slug={frontMatter.slug || frontMatter.id}
+        pageTitle={frontMatter.title}
+      />
+    )
+  }
+
   const siteOrigin = BLOG.link.replace(/\/+$/, '')
 
   return (
     <div className="cusdis-wrapper">
-      {BLOG.comment && BLOG.comment.provider === 'gitalk' && (
+      {BLOG.comment.provider === 'gitalk' && (
         <GitalkComponent
           options={{
             id: frontMatter.id,
@@ -177,10 +189,10 @@ const Comments = ({ frontMatter }) => {
           }}
         />
       )}
-      {BLOG.comment && BLOG.comment.provider === 'utterances' && (
+      {BLOG.comment.provider === 'utterances' && (
         <UtterancesComponent issueTerm={frontMatter.id} />
       )}
-      {BLOG.comment && BLOG.comment.provider === 'cusdis' && (
+      {BLOG.comment.provider === 'cusdis' && (
         <CusdisComponent
           key={`${frontMatter.id}-${cusdisTheme}-${router.asPath}`}
           lang={fetchCusdisLang()}
