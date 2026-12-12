@@ -3,21 +3,119 @@ import Footer from '@/components/Footer'
 import BLOG from '@/blog.config'
 import Head from 'next/head'
 import PropTypes from 'prop-types'
-// import BlogPost from './BlogPost'
 
-const Container = ({ children, layout, fullWidth, ...customMeta }) => {
-  const url = BLOG.path.length ? `${BLOG.link}/${BLOG.path}` : BLOG.link
+function toIsoDate (value) {
+  if (!value) return undefined
+  const parsed = new Date(value)
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString()
+}
+
+const Container = ({ children, layout, fullWidth, noindex = false, ...customMeta }) => {
+  const origin = BLOG.link.replace(/\/+$/, '')
+  const basePath = BLOG.path ? `/${BLOG.path.replace(/^\/+|\/+$/g, '')}` : ''
+  const baseUrl = `${origin}${basePath}`
+
   const meta = {
     title: BLOG.title,
+    description: BLOG.description,
     type: 'website',
     ...customMeta
   }
+
+  const normalizedSlug = meta.slug ? meta.slug.replace(/^\/+/, '') : ''
+  const canonicalUrl = normalizedSlug ? `${baseUrl}/${normalizedSlug}` : `${baseUrl}/`
+  const description = meta.description || BLOG.description
+  const ogTitle = meta.headline || meta.title
+  const ogBase = (BLOG.ogImageGenerateURL || '').replace(/\/+$/, '')
+  const ogImage = ogBase
+    ? `${ogBase}/${encodeURIComponent(ogTitle)}.png?theme=dark&md=1&fontSize=125px&images=https%3A%2F%2Fnobelium.vercel.app%2Flogo-for-dark-bg.svg`
+    : undefined
+  const publishedIso = toIsoDate(meta.date || meta.createdTime)
+  const keywords = Array.from(
+    new Set([
+      ...(Array.isArray(meta.tags) ? meta.tags : []),
+      ...(Array.isArray(BLOG.seo?.keywords) ? BLOG.seo.keywords : [])
+    ])
+  )
+
+  const jsonLd = meta.type === 'article'
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: ogTitle,
+          description,
+          url: canonicalUrl,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': canonicalUrl
+          },
+          ...(ogImage && { image: ogImage }),
+          ...(publishedIso && { datePublished: publishedIso }),
+          inLanguage: BLOG.lang,
+          ...(Array.isArray(meta.tags) && meta.tags.length > 0 && {
+            keywords: meta.tags.join(', ')
+          }),
+          author: {
+            '@type': 'Person',
+            name: BLOG.author,
+            url: BLOG.socialLink || `${baseUrl}/`
+          },
+          publisher: {
+            '@type': 'Person',
+            name: BLOG.author,
+            url: `${baseUrl}/`
+          }
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: BLOG.title,
+              item: `${baseUrl}/`
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: ogTitle,
+              item: canonicalUrl
+            }
+          ]
+        }
+      ]
+    : [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: BLOG.title,
+          description: BLOG.description,
+          url: `${baseUrl}/`,
+          inLanguage: BLOG.lang,
+          author: {
+            '@type': 'Person',
+            name: BLOG.author,
+            url: BLOG.socialLink || `${baseUrl}/`
+          },
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: `${baseUrl}/search`,
+            'query-input': 'required name=search_term_string'
+          }
+        }
+      ]
+
   return (
     <div>
       <Head>
         <title>{meta.title}</title>
-        {/* <meta content={BLOG.darkBackground} name="theme-color" /> */}
-        <meta name="robots" content="follow, index" />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta
+          name="robots"
+          content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}
+        />
         <meta charSet="UTF-8" />
         {BLOG.seo.googleSiteVerification && (
           <meta
@@ -25,42 +123,43 @@ const Container = ({ children, layout, fullWidth, ...customMeta }) => {
             content={BLOG.seo.googleSiteVerification}
           />
         )}
-        {BLOG.seo.keywords && (
-          <meta name="keywords" content={BLOG.seo.keywords.join(', ')} />
+        {keywords.length > 0 && (
+          <meta name="keywords" content={keywords.join(', ')} />
         )}
-        <meta name="description" content={meta.description} />
+        <meta name="description" content={description} />
+        <meta property="og:site_name" content={BLOG.title} />
         <meta property="og:locale" content={BLOG.lang} />
-        <meta property="og:title" content={meta.title} />
-        <meta property="og:description" content={meta.description} />
-        <meta
-          property="og:url"
-          content={meta.slug ? `${url}/${meta.slug}` : url}
-        />
-        <meta
-          property="og:image"
-          content={`${BLOG.ogImageGenerateURL}/${encodeURIComponent(
-            meta.title
-          )}.png?theme=dark&md=1&fontSize=125px&images=https%3A%2F%2Fnobelium.vercel.app%2Flogo-for-dark-bg.svg`}
-        />
+        <meta property="og:title" content={ogTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonicalUrl} />
+        {ogImage && <meta property="og:image" content={ogImage} />}
         <meta property="og:type" content={meta.type} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:description" content={meta.description} />
-        <meta name="twitter:title" content={meta.title} />
-        <meta
-          name="twitter:image"
-          content={`${BLOG.ogImageGenerateURL}/${encodeURIComponent(
-            meta.title
-          )}.png?theme=dark&md=1&fontSize=125px&images=https%3A%2F%2Fnobelium.vercel.app%2Flogo-for-dark-bg.svg`}
-        />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:title" content={ogTitle} />
+        {ogImage && <meta name="twitter:image" content={ogImage} />}
         {meta.type === 'article' && (
           <>
-            <meta
-              property="article:published_time"
-              content={meta.date || meta.createdTime}
-            />
+            {publishedIso && (
+              <meta
+                property="article:published_time"
+                content={publishedIso}
+              />
+            )}
             <meta property="article:author" content={BLOG.author} />
+            {Array.isArray(meta.tags) &&
+              meta.tags.map(tag => (
+                <meta key={tag} property="article:tag" content={tag} />
+              ))}
           </>
         )}
+        {jsonLd.map((schema, idx) => (
+          <script
+            key={idx}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+          />
+        ))}
       </Head>
       <div
         className={`wrapper ${
@@ -82,7 +181,8 @@ const Container = ({ children, layout, fullWidth, ...customMeta }) => {
 }
 
 Container.propTypes = {
-  children: PropTypes.node
+  children: PropTypes.node,
+  noindex: PropTypes.bool
 }
 
 export default Container

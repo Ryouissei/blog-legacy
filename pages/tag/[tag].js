@@ -15,6 +15,7 @@ export default function Tag ({ tags, posts, currentTag }) {
           ? `觉论中带有「${currentTag}」标签的文章，共 ${postCount} 篇。`
           : undefined
       }
+      slug={currentTag ? `tag/${encodeURIComponent(currentTag)}` : undefined}
     />
   )
 }
@@ -32,7 +33,7 @@ export async function getStaticProps ({ params }) {
       posts: filteredPosts,
       currentTag
     },
-    revalidate: 300
+    revalidate: 1800
   }
 }
 

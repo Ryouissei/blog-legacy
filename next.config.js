@@ -1,4 +1,6 @@
 module.exports = {
+  poweredByHeader: false,
+  compress: true,
   outputFileTracingRoot: __dirname,
   outputFileTracingIncludes: {
     '/*': ['./node_modules/ofetch/dist/**/*']
@@ -8,6 +10,7 @@ module.exports = {
     cpus: 1
   },
   images: {
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         protocol: 'https',
@@ -30,11 +33,32 @@ module.exports = {
   async headers () {
     return [
       {
+        source: '/fonts/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable'
+          }
+        ]
+      },
+      {
         source: '/:path*{/}?',
         headers: [
           {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff'
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin'
+          },
+          {
+            key: 'X-Frame-Options',
+            value: 'SAMEORIGIN'
+          },
+          {
             key: 'Permissions-Policy',
-            value: 'interest-cohort=()'
+            value: 'camera=(), microphone=(), geolocation=()'
           }
         ]
       }

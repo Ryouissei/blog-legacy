@@ -15,13 +15,14 @@ export async function getStaticProps () {
       postsToShow,
       showNext
     },
-    revalidate: 300
+    revalidate: 1800
   }
 }
 
 const blog = ({ postsToShow, page, showNext }) => {
   return (
     <Container title={BLOG.title} description={BLOG.description}>
+      <h1 className="sr-only">{BLOG.title}</h1>
       {postsToShow.map(post => (
         <BlogPost key={post.id} post={post} />
       ))}

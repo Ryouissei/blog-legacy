@@ -2,8 +2,8 @@ const BLOG = {
   title: "觉论 | The Sense of Design & Life",
   author: 'Issei',
   email: 'ryouissei@outlook.com',
-  link: 'https://blog.ryouissei.com/',
-  description: "Issei's Blog",
+  link: 'https://blog.ryouissei.com',
+  description: '觉论 — Issei 的个人博客，记录设计思考、工具方法与生活随笔。',
   lang: 'zh-CN', // ['en-US', 'zh-CN', 'zh-HK', 'zh-TW', 'ja-JP', 'es-ES']
   appearance: 'auto', // ['light', 'dark', 'auto'],
   font: 'sans-serif', // ['sans-serif', 'serif']
@@ -16,7 +16,7 @@ const BLOG = {
   showAbout: true,
   showArchive: true,
   autoCollapsedNavBar: false, // The automatically collapsed navigation bar
-      ogImageGenerateURL: "https://og-image-craigary.vercel.app/Issei's%20blog.png?theme=dark&md=1&fontSize=225px&images=https%3A%2F%2Fnobelium.vercel.app%2Flogo-for-dark-bg.svg&widths=auto", // The link to generate OG image, don't end with a slash
+  ogImageGenerateURL: 'https://og-image-craigary.vercel.app', // The link to generate OG image, don't end with a slash
   socialLink: 'https://twitter.com/ryou_issei',
   seo: {
     keywords: ['Blog', 'Website', 'Notion', 'ryouissei', 'rss', '博客', 'RSS订阅', '设计', '日本', '互联网'],

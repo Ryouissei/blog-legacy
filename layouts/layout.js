@@ -49,9 +49,12 @@ const Layout = ({
   return (
     <Container
       layout="blog"
-      title={frontMatter.title}
-      description={frontMatter.summary}
-      // date={new Date(frontMatter.publishedAt).toISOString()}
+      title={`${frontMatter.title} - ${BLOG.title}`}
+      headline={frontMatter.title}
+      description={frontMatter.summary || BLOG.description}
+      slug={frontMatter.slug}
+      date={frontMatter?.date?.start_date || frontMatter.createdTime}
+      tags={frontMatter.tags}
       type="article"
       fullWidth={fullWidth}
     >
