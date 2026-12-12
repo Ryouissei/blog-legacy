@@ -16,6 +16,18 @@
       "id": "f25418d603e540a9b8b96886b9856d53"
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "COMMENTS_DB",
+      "database_name": "blog-comments",
+      "database_id": "611bd2cf-f813-4c8c-b421-c598d4c28403"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
