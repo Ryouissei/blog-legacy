@@ -11,30 +11,25 @@ const Pagination = ({ page, showNext }) => {
   return (
     <div className={`flex font-medium text-black dark:text-gray-100 ${additionalClassName}`}>
       {currentPage !== 1 && (
-      <Link
-        href={
-          currentPage - 1 === 1
-            ? `${BLOG.path || '/'}`
-            : `/page/${currentPage - 1}`
-        }
-      >
-        <a>
-          <button
-            rel="prev"
-            className="block cursor-pointer"
-          >
-            ← {locale.PAGINATION.PREV}
-          </button>
-        </a>
-      </Link>
+        <Link
+          href={
+            currentPage - 1 === 1
+              ? `${BLOG.path || '/'}`
+              : `/page/${currentPage - 1}`
+          }
+          rel="prev"
+          className="block cursor-pointer"
+        >
+          ← {locale.PAGINATION.PREV}
+        </Link>
       )}
       {showNext && (
-        <Link href={`/page/${currentPage + 1}`}>
-          <a>
-            <button rel="next" className="block cursor-pointer">
-              {locale.PAGINATION.NEXT} →
-            </button>
-          </a>
+        <Link
+          href={`/page/${currentPage + 1}`}
+          rel="next"
+          className="block cursor-pointer"
+        >
+          {locale.PAGINATION.NEXT} →
         </Link>
       )}
     </div>

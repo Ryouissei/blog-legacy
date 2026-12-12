@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "blog",
   "main": ".open-next/worker.js",
-  "compatibility_date": "2026-04-05",
+  "compatibility_date": "2026-12-12",
   "compatibility_flags": [
     "nodejs_compat"
   ],
