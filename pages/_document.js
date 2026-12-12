@@ -14,25 +14,6 @@ class MyDocument extends Document {
         className={BLOG.appearance === 'dark' ? 'dark' : undefined}
       >
         <Head>
-          {BLOG.font && BLOG.font === 'serif'
-            ? (
-            <link
-              rel="preload"
-              href="/fonts/SourceSerif.var.woff2"
-              as="font"
-              type="font/woff2"
-              crossOrigin="anonymous"
-            />
-              )
-            : (
-            <link
-              rel="preload"
-              href="/fonts/IBMPlexSansVar-Roman.woff2"
-              as="font"
-              type="font/woff2"
-              crossOrigin="anonymous"
-            />
-              )}
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
           <link rel="icon" href="/favicon.ico" />
           <link rel="apple-touch-icon" sizes="192x192" href="/apple-touch-icon.png" />

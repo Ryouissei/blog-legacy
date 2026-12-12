@@ -57,7 +57,6 @@ const Header = ({ fullWidth }) => {
     // return () => {
     //   if (sentinalRef.current) obvserver.unobserve(sentinalRef.current)
     // }
-    /* eslint-disable-line */
   }, [sentinalRef])
   return (
     <>
@@ -99,7 +98,6 @@ const Header = ({ fullWidth }) => {
           <p className="header-name ml-2 font-medium text-black dark:text-gray-100 grid">
             <span className="site-title transition-all duration-500 opacity-100 visible">
               {BLOG.title}
-              <span className="font-normal">, {BLOG.description}</span>
             </span>
           </p>
         </div>
