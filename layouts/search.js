@@ -21,7 +21,7 @@ const SearchLayout = ({ tags, posts, currentTag, title, description }) => {
         <h1 className="mb-6 font-bold text-3xl text-black dark:text-white">
           #{currentTag}{' '}
           <span className="text-base font-normal text-gray-500 dark:text-gray-400">
-            （{posts.length} 篇）
+            （{posts?.length ?? 0} 篇）
           </span>
         </h1>
       )}
@@ -65,8 +65,8 @@ const SearchLayout = ({ tags, posts, currentTag, title, description }) => {
   )
 }
 SearchLayout.propTypes = {
-  posts: PropTypes.array.isRequired,
-  tags: PropTypes.object.isRequired,
+  posts: PropTypes.array,
+  tags: PropTypes.object,
   currentTag: PropTypes.string,
   title: PropTypes.string,
   description: PropTypes.string

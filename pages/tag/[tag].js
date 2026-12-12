@@ -3,13 +3,18 @@ import SearchLayout from '@/layouts/search'
 import BLOG from '@/blog.config'
 
 export default function Tag ({ tags, posts, currentTag }) {
+  const postCount = posts?.length ?? 0
   return (
     <SearchLayout
       tags={tags}
       posts={posts}
       currentTag={currentTag}
-      title={`#${currentTag} - ${BLOG.title}`}
-      description={`觉论中带有「${currentTag}」标签的文章，共 ${posts.length} 篇。`}
+      title={currentTag ? `#${currentTag} - ${BLOG.title}` : undefined}
+      description={
+        currentTag
+          ? `觉论中带有「${currentTag}」标签的文章，共 ${postCount} 篇。`
+          : undefined
+      }
     />
   )
 }

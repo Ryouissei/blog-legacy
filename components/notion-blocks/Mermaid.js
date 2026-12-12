@@ -3,14 +3,15 @@ import mermaid from 'mermaid'
 import BLOG from '@/blog.config'
 
 export default function Mermaid ({ block }) {
-  const [dark, setDark] = useState(false)
+  const [dark, setDark] = useState(() => {
+    if (BLOG.appearance === 'dark') return true
+    if (BLOG.appearance === 'auto' && typeof window !== 'undefined') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches
+    }
+    return false
+  })
 
   useEffect(() => {
-    // Initial check
-    const isDark = BLOG.appearance === 'dark' || 
-      (BLOG.appearance === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    setDark(isDark)
-
     // Listen for system changes if 'auto'
     if (BLOG.appearance === 'auto') {
       const matcher = window.matchMedia('(prefers-color-scheme: dark)')
