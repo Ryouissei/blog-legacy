@@ -33,7 +33,7 @@ export async function getStaticProps ({ params }) {
       posts: filteredPosts,
       currentTag
     },
-    revalidate: 1800
+    revalidate: 604800
   }
 }
 

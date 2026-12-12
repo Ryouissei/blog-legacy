@@ -15,7 +15,7 @@ export async function getStaticProps () {
       postsToShow,
       showNext
     },
-    revalidate: 1800
+    revalidate: 604800
   }
 }
 
